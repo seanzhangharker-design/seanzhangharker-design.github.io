@@ -111,11 +111,38 @@ footer{display:flex;justify-content:space-between;align-items:center;background:
  .tagline{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}#pet i{animation:none}}
+
+@media(min-aspect-ratio:2/1) and (min-height:580px){
+ h1{width:min(43vw,84vh);margin:10px 0}
+ .intro{top:34%}.tagline{font-size:clamp(17px,2.57vh,24px)}
+ .intro .key{height:46px;font-size:17px;margin-top:18px}
+}
+@media(max-width:365px){nav{font-size:13px;gap:3vw}.tagline{font-size:14px}}
+#puzzles{isolation:isolate;overflow:hidden;padding-top:94px;padding-bottom:80px}
+#puzzles:before{content:'';position:absolute;inset:0;z-index:-1;background-image:radial-gradient(1px 1px at 13px 36px,#ffe288 95%,transparent),radial-gradient(1.3px 1.3px at 93px 120px,#fffad9 95%,transparent);background-size:173px 185px,239px 259px;opacity:.4;mask-image:linear-gradient(90deg,#000,transparent 40% 60%,#000)}
+#game h2{font-size:clamp(30px,4.5vw,56px);margin:8px 0 20px;line-height:1.12}
+#game .switches{max-width:285px;margin:0 auto 10px;color:#ffcb7d;font-size:15px}
+#game .switches button:hover{background:none;color:white}
+#game .small{padding:10px 15px;color:#ffd690;text-decoration:underline;text-underline-offset:4px}
+#lights{display:flex;gap:clamp(3px,1vw,12px);justify-content:center;align-items:center;margin:24px auto 18px}
+#lights button{display:grid;place-items:center;width:clamp(35px,10vw,58px);height:64px;min-width:0}
+#lights b{display:block;width:80%;aspect-ratio:.8;background:#534873;border:3px solid #201b3c;box-shadow:inset 0 -5px #382f57,0 4px #221d39;position:relative;border-radius:7px}
+#lights b:before{content:'';position:absolute;inset:18% 30% 50%;background:#9984b2}
+#lights [aria-pressed="true"] b{background:#ffcf60;box-shadow:inset 0 -6px #ee8844,0 4px #221d39,0 0 22px #ffb55466}
+#lights [aria-pressed="true"] b:before{background:#fffbc4}
+#lights button:hover{transform:translateY(-2px)}
+#result{font-size:.92em;line-height:1.5}
+#game input:focus-visible{outline-color:var(--paper)}
+#map{max-width:230px;width:76%;display:block;margin:18px auto 0}
+#map[hidden]{display:none}
+#actions{margin-top:18px}
+#puzzles #advance{margin-top:10px}
+#game .won{color:#b9facb}
 </style>
 </head>
 <body>
 <button id="sound" aria-label="Play music" aria-pressed="false" title="Play music" hidden>
-<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 8h5V6h2V4h2V2h3v20h-3v-2H8v-2H6v-2H1z"/><path class="off" d="M15 8h2v2h2v2h-2v2h-2v2h2v-2h2v-2h2v-2h2V8h-2v2h-2v2h2v2h2v2h-2v-2h-2v-2h-2v-2h-2z"/><path class="on" d="M15 8h2v2h1v4h-1v2h-2v-2h1v-4h-1zM18 4h2v2h2v3h1v6h-1v3h-2v2h-2v-2h2v-3h1V9h-1V6h-2z"/></svg>
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 8h5V6h2V4h2V2h3v20h-3v-2H8v-2H6v-2H1z"/><path class="off" d="M15 8h2v2h-2z M21 8h2v2h-2z M17 10h4v4h-4z M15 14h2v2h-2z M21 14h2v2h-2z"/><path class="on" d="M15 8h2v2h1v4h-1v2h-2v-2h1v-4h-1zM18 4h2v2h2v3h1v6h-1v3h-2v2h-2v-2h2v-3h1V9h-1V6h-2z"/></svg>
 </button>
 <span id="now" role="status" hidden></span>
 <main>
@@ -172,9 +199,16 @@ footer{display:flex;justify-content:space-between;align-items:center;background:
 </section>
 <section class="chapter" id="puzzles">
 <div class="wrap" id="game">
-<h2>The ferry</h2><p>There are 10 people waiting on the dock, including Sean. A ferry has room for four. How many different groups of four could board with Sean in the group?</p>
+<div class="switches"><button id="prev" aria-label="Previous puzzle">←</button><span id="number"></span><button id="next" aria-label="Next puzzle">→</button></div>
+<h2 id="question" aria-live="polite"></h2><p id="prompt"></p>
+<div id="lights" role="group" aria-label="Bridge lights"></div>
+<svg id="map" hidden viewBox="0 0 220 170" role="img" aria-label="Four blocks across and three high. A closed crossing lies two blocks right and two up from the start.">
+<path d="M22 18H198V150H22ZM66 18V150M110 18V150M154 18V150M22 62H198M22 106H198" stroke="#cebadb" stroke-width="3" fill="none"/>
+<path fill="#ffcf60" d="M14 142h16v16H14zM190 10h16v16h-16z"/>
+<path d="M102 54l16 16m0-16-16 16" stroke="#ff8573" stroke-width="6"/></svg>
 <form id="answerForm"><input type="number" step="1" min="0" required id="answer" aria-label="Your answer" placeholder="?" inputmode="numeric"> <button class="key">Check</button></form>
-<p id="result" role="status"></p>
+<div id="actions"><button class="small" id="hint">Hint</button><button class="small" id="reset">Reset</button></div>
+<p id="result" role="status"></p><button class="key" id="advance" hidden>Next puzzle →</button>
 </div>
 </section>
 </main>
@@ -214,10 +248,55 @@ for(const img of [$('portrait'),$('large')]){
  img.ontouchstart=e=>start=e.touches[0].clientX;
  img.ontouchend=e=>{const move=e.changedTouches[0].clientX-start;if(Math.abs(move)>45){e.preventDefault();showPhoto(shot-Math.sign(move))}};
 }
+// The puzzles are independent of the contest questions.
+const games=[
+ {title:'Bridge lights',prompt:'Light all seven lamps. Tap a lamp to flip it and its neighbors. Can you do it in three taps?',hint:'Start from a reset. Press the second lamp, then skip one each time.'},
+ {title:'The ferry',prompt:'Sean and nine friends are waiting at the dock. Only four can board. How many different groups of four include Sean?',hint:'Choose three of the other nine passengers. Their order doesn’t matter.',answer:84,why:'There are 9 × 8 × 7 ordered picks. Each group has six orders, so there are 84 groups.'},
+ {title:'A walk with the dog',prompt:'Walk from the lower left to the upper right, moving only right or up. How many paths avoid the red crossing?',hint:'At each crossing, add the counts from below and from the left. Put a zero at the red cross.',answer:17,why:'Of 35 paths, 6 × 3 pass through the closed crossing. That leaves 17.'}
+];
+let index=0,taps=0,lamps,won=false;
+function lampState(){
+ [...$('lights').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(lamps[i])));
+}
+function solve(message){
+ won=true;$('result').textContent=message;
+ $('advance').hidden=false;$('actions').hidden=true;
+ $('advance').textContent=index===2?'Play again ↺':'Next puzzle →';
+}
+function startGame(i){
+ index=(i+3)%3;taps=0;won=false;
+ const game=games[index];
+ $('number').textContent='PUZZLE 0'+(index+1)+' / 03';
+ $('question').textContent=game.title;
+ $('prompt').textContent=game.prompt;
+ $('answerForm').hidden=index===0;$('answer').value='';
+ $('map').toggleAttribute('hidden',index!==2);
+ $('lights').hidden=index!==0;$('actions').hidden=false;
+ $('result').textContent='';$('advance').hidden=true;
+ lamps=[false,false,true,false,true,false,false];lampState();
+}
+for(let i=0;i<7;i++){
+ const b=document.createElement('button');
+ b.setAttribute('aria-label','Lamp '+(i+1));b.append(document.createElement('b'));
+ b.onclick=()=>{
+   if(won)return;
+   lamps=lamps.map((v,j)=>Math.abs(i-j)<=1?!v:v);lampState();taps++;
+   if(lamps.every(Boolean))solve('All lit in '+taps+' taps! '+(taps===3?'That’s the minimum.':'The shortest solution uses lamps 2, 4 and 6.'));
+   else $('result').textContent=taps+(taps===1?' tap':' taps');
+ };
+ $('lights').append(b);
+}
+$('prev').onclick=()=>startGame(index-1);
+$('next').onclick=$('advance').onclick=()=>startGame(index+1);
+$('reset').onclick=()=>startGame(index);
+$('hint').onclick=()=>$('result').textContent=games[index].hint;
 $('answerForm').onsubmit=e=>{
  e.preventDefault();
- $('result').textContent=$('answer').valueAsNumber===84?'Correct! Choose three of the other nine people. 9 × 8 × 7 ÷ 6 = 84.':'Try choosing the other three passengers. Their order doesn’t matter.';
+ if($('answer').valueAsNumber===games[index].answer)solve('Correct! '+games[index].why);
+ else{won=false;$('advance').hidden=true;$('actions').hidden=false;$('result').textContent='Try again. '+games[index].hint;}
 };
+startGame(0);
 </script>
+<script src="soundtrack.js"></script>
 </body>
 </html>
